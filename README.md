@@ -10,39 +10,39 @@
 Настроена отказоустойчивость между Ubuntu (Master) и Kali (Backup). 
 
 ### Bash-скрипт проверки:
-(#!/bin/bash
-# Проверяем порт 80 И наличие файла
-if ss -tuln | grep -q ":80 " && [ -f /var/www/html/index.html ]; then
-  exit 0
-else
-  exit 1
-fi)  
+(#!/bin/bash  
+# Проверяем порт 80 И наличие файла  
+if ss -tuln | grep -q ":80 " && [ -f /var/www/html/index.html ]; then  
+  exit 0  
+else  
+  exit 1  
+fi)    
 
-### Конфигурация Keepalived (Master):
-(global_defs {
-    script_user root
-    enable_script_security
-}
-vrrp_script check_web {
-    script "/etc/keepalived/check_nginx.sh"
-    interval 3
-}
-vrrp_instance VI_1 {
-    state MASTER
-    interface enp0s9
-    virtual_router_id 50
-    priority 150
-    advert_int 1
-    virtual_ipaddress {
-        192.168.1.15/24
-    }
-    track_script {
-        check_web
-    }
-} )  
+### Конфигурация Keepalived (Master):  
+(global_defs {  
+    script_user root  
+    enable_script_security  
+}  
+vrrp_script check_web {  
+    script "/etc/keepalived/check_nginx.sh"  
+    interval 3  
+}  
+vrrp_instance VI_1 {  
+    state MASTER  
+    interface enp0s9  
+    virtual_router_id 50  
+    priority 150  
+    advert_int 1  
+    virtual_ipaddress {  
+        192.168.1.15/24  
+    }  
+    track_script {  
+        check_web  
+    }  
+} )    
 
-### Результат проверки:
-При удалении файла index.html скрипт возвращает ошибку, и виртуальный IP 192.168.1.15 переходит на Kali Linux.
+### Результат проверки:  
+При удалении файла index.html скрипт возвращает ошибку, и виртуальный IP 192.168.1.15 переходит на Kali Linux.  
 
 <img width="402" height="235" alt="Снимок экрана 2026-03-25 в 20 25 22" src="https://github.com/user-attachments/assets/4be81026-65b3-44bf-958d-c9ab9805189f" />  
 
